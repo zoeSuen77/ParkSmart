@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 
 // UI-03 — All spots of one lot with text status + an Available-only selector.
-export default function SpotsPage() {
+export default function SpotsPage() 
+{
   const { lotId } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -58,10 +59,7 @@ export default function SpotsPage() {
 
       {available.length === 0 ? (
         <div className="error-box" role="status">
-          <p>This lot is currently Full — no spots are available.</p>
-          <Link className="btn btn-secondary" to="/lots">
-            Back to lots
-          </Link>
+          <p>This lot is currently full - no spots are available.</p>
         </div>
       ) : (
         <form
@@ -80,26 +78,31 @@ export default function SpotsPage() {
               </option>
             ))}
           </select>
+          <p className="hint">
+            Only available spaces are listed.
+          </p>
           <div className="btn-row">
             <button className="btn-primary" type="submit" disabled={!selected}>
-              I parked in this spot
+              Reserve Spot
             </button>
           </div>
         </form>
       )}
 
-      <h2>All spots in this lot</h2>
-      <div className="spot-grid">
-        {spots.map((s) => (
-          <div
-            key={s.id}
-            className={`spot-cell ${s.status === 'Available' ? 'is-available' : 'is-reserved'}`}
-          >
-            <div className="spot-label">{s.label}</div>
-            <div className="spot-status">{s.status}</div>
-          </div>
-        ))}
-      </div>
+      <details>
+        <summary>View all parking spaces</summary>
+        <div className = "spot-grid">
+          {spots.map((s) => (
+            <div
+              key={s.id}
+              className={`spot-cell ${s.status === 'Available' ? 'is-available' : 'is-reserved'}`}
+            >
+              <div className="spot-label">{s.label}</div>
+              <div className="spot-status">{s.status}</div>
+            </div>
+          ))}
+        </div>
+      </details>
 
       <div className="btn-row">
         <Link className="btn btn-secondary" to="/lots">

@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect} from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, newRequestKey } from '../api.js';
+
 
 // UI-04 — Safety confirmation. The reservation is written only after the
 // student actively confirms they have safely parked. Cancel writes nothing.
@@ -12,6 +13,35 @@ export default function ConfirmParkPage() {
   // One idempotency key per user intent; retries reuse it so a flaky network
   // can never create a second reservation.
   const requestKeyRef = useRef(newRequestKey());
+
+  const [lotName, setLotName] = useState('');
+  const [spotLabel, setSpotLabel] = useState('');
+
+  useEffect(() =>
+  {
+    api.getSpots(lotId)
+      .then((res)=>
+      {
+        const selectedSpot = res.spots.find((spot)=>
+        {
+          return spot.id === spotId;
+        });
+
+        if(selectedSpot)
+        {
+          setLotName(res.lot.name);
+          setSpotLabel(selectedSpot.label);
+        }
+        else
+        {
+          setError("Couldn't find the selected parking space.");
+        }
+      })
+      .catch((err)=>
+      {
+        setError(err.message);
+      });
+  }, [lotId, spotId]);
 
   async function confirm() {
     setBusy(true);
@@ -48,6 +78,12 @@ export default function ConfirmParkPage() {
     <section>
       <h1>Safety Check</h1>
       <div className="card">
+        {lotName && spotLabel && (
+          <div>
+            <p>Parking Lot: <strong>{lotName}</strong></p>
+            <p>Parking Space: <strong>{spotLabel}</strong></p>
+          </div>
+        )}
         <p>
           Only continue <strong>after you have parked</strong> and it is safe to use your phone.
         </p>
@@ -58,8 +94,8 @@ export default function ConfirmParkPage() {
           </div>
         )}
         <div className="btn-row">
-          <button className="btn-primary" onClick={confirm} disabled={busy}>
-            {busy ? 'Reserving…' : 'I have safely parked — Reserve spot'}
+          <button className="btn-primary" onClick={confirm} disabled={busy || !lotName || !spotLabel}>
+            {busy ? 'Reserving…' : 'I have safely parked - Reserve spot'}
           </button>
           <Link className="btn btn-secondary" to={`/lots/${lotId}`}>
             Cancel
