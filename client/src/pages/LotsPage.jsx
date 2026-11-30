@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import CampusMap from '../components/CampusMap.jsx';
 
 const STATUS_CLASS = {
   Available: 'status-available',
@@ -13,18 +14,82 @@ const STATUS_CLASS = {
 export default function LotsPage() {
   const [lots, setLots] = useState(null);
   const [error, setError] = useState(null);
+  const requestInProgress = useRef(false);
 
-  const load = useCallback(() => {
+  const load = useCallback(() => 
+  {
+    //Checks whether a request is already running before starting another one
+    if(requestInProgress.current === true)
+    {
+      return;
+    }
+    requestInProgress.current = true;
+
     setError(null);
     api
       .getLots()
-      .then(({ lots }) => setLots(lots))
-      .catch((err) => setError(err.message));
+      //Successful request
+      .then(({ lots }) => 
+      {
+        const sortedLots = [...lots];
+        sortedLots.sort((lotA, lotB) => 
+        {
+          //Will get the available space count for each lot. When availability is not known, -1 will sort in to the bottom.
+          const countA = lotA.availableCount ?? -1;
+          const countB = lotB.availableCount ?? -1;
+
+          return countB - countA; //Sorts from highest to lowest
+        });
+        setLots(sortedLots); 
+      })
+      //Failed request
+      .catch((err) => 
+      {
+        setError(err.message);
+
+        //Show an unknown status for parking availability if the request fails
+        setLots((previousLots)=>
+        {
+          if(previousLots === null)
+          {
+            return null;
+          }
+
+          return previousLots.map((lot)=>
+          {
+            return{
+              ...lot,
+              availableCount: null,
+              status: 'Unknown'
+            };
+          });
+        });
+      })
+      //Resets the request in progress
+      .finally(()=> 
+      {
+        requestInProgress.current = false; //Allows another requests once the current request ends
+      });
   }, []);
 
-  useEffect(() => {
+  useEffect(() => 
+  {
     load();
-  }, [load]);
+
+    //Refreshes the availability of spots every 10 seconds
+    const refreshInterval = setInterval(() =>
+    {
+      load();
+    }, 10000);
+
+    //Will not refresh when the user exits the page
+    return() =>
+    {
+      clearInterval(refreshInterval);
+    };
+  
+  }, 
+  [load]);
 
   // Refresh counts whenever the page regains focus (e.g. after a release).
   useEffect(() => {
@@ -37,23 +102,11 @@ export default function LotsPage() {
     <section>
       <h1>Commuter Parking Lots</h1>
 
-      <div className="card map-wrap" aria-label="Campus map schematic">
-        <svg viewBox="0 0 320 180" role="img" aria-label="Schematic campus map with three parking quads">
-          <rect x="0" y="0" width="320" height="180" rx="10" fill="#e8ecf1" />
-          <rect x="20" y="20" width="120" height="60" rx="8" fill="#46166b" />
-          <text x="80" y="55" textAnchor="middle" fill="#fff" fontSize="14" fontWeight="700">
-            Dutch Quad
-          </text>
-          <rect x="180" y="20" width="120" height="60" rx="8" fill="#46166b" />
-          <text x="240" y="55" textAnchor="middle" fill="#fff" fontSize="14" fontWeight="700">
-            State Quad
-          </text>
-          <rect x="100" y="105" width="120" height="60" rx="8" fill="#46166b" />
-          <text x="160" y="140" textAnchor="middle" fill="#fff" fontSize="14" fontWeight="700">
-            Colonial Quad
-          </text>
-        </svg>
-        <p className="hint">Schematic map — tap a lot below to see its spots.</p>
+      <div className ="card map-wrap"> 
+        <CampusMap lots={lots}/>
+        <p className="hint">
+          Select a parking lot below to view its available spaces.
+        </p>
       </div>
 
       {error && (

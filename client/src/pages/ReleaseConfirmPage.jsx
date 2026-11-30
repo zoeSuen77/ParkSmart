@@ -61,7 +61,7 @@ export default function ReleaseConfirmPage() {
             </button>
           )}
           <Link className="btn btn-secondary" to="/reservation">
-            Cancel — keep my spot
+            Cancel - keep my spot
           </Link>
         </div>
       </div>

@@ -58,7 +58,7 @@ export default function PlatePage() {
           <p className="hint">Check that this matches your vehicle before reserving a spot.</p>
           <div className="btn-row">
             <button className="btn-primary" onClick={() => navigate('/lots')}>
-              Looks right — Find parking
+              Looks right - Find parking
             </button>
             <button
               className="btn-secondary"
