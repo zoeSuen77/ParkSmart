@@ -1,10 +1,20 @@
 # ParkSmart: Campus Parking Availability and Management System
 
-Team 5 — Milestone 4 application prototype. Mobile-first web app for UAlbany
+Team 5 — Final submission (Milestone 5). Mobile-first web app for UAlbany
 commuter students: register a license plate, compare commuter lot availability,
 reserve a spot after safely parking, and release it when leaving.
 
 **Stack:** React (Vite) · JavaScript · Node.js · Express · MongoDB (transactions)
+
+## Demo version
+
+The Final demo video was recorded against release tag
+[`v1.0-final`](https://github.com/zoeSuen77/ParkSmart/releases/tag/v1.0-final).
+To run exactly that version:
+
+```bash
+git checkout v1.0-final
+```
 
 ## Prerequisites
 
@@ -22,6 +32,22 @@ npm install                 # server dependencies (also creates package-lock.jso
 npm --prefix client install # client dependencies
 cp .env.example .env        # optional; defaults work out of the box
 ```
+
+## Environment variables
+
+All variables are optional — the defaults work out of the box. Copy
+`.env.example` to `.env` to override any of them.
+
+| Variable      | Default                                  | Purpose |
+| ------------- | ---------------------------------------- | ------- |
+| `MONGODB_URI` | *(unset → embedded in-memory replica set)* | Persistent database connection; must support transactions (replica set or Atlas). Atlas example: `mongodb+srv://<username>:<password>@<cluster-url>/parksmart?retryWrites=true` |
+| `MONGODB_DB`  | `parksmart`                              | Database name |
+| `PORT`        | `4000`                                   | Express server port |
+| `NODE_ENV`    | `development`                            | Set to `production` when serving the built client |
+
+No real secrets are needed for the default setup. Replace the
+`<username>` / `<password>` / `<cluster-url>` placeholders only if you point
+the app at your own MongoDB deployment.
 
 ## Run (single port — recommended for demo)
 
@@ -42,6 +68,36 @@ npm run dev:hot
 - API: http://localhost:4000
 - Client: http://localhost:5173 (Vite dev server proxies `/api` to the API)
 
+## Demo user roles
+
+There is a single user role: **commuter student**. No account or login is
+required — identity is the server-side session cookie created on first visit.
+
+- Any license plate of 2–8 letters/digits (e.g. `ABC123`) works; plates are
+  normalized (trimmed, uppercased) but not verified against real registrations.
+- To simulate **two students** (e.g. the two-person race for one spot, or the
+  ownership check), use two different browsers — or one normal window and one
+  incognito window — each gets its own independent session.
+
+## Try the core workflow
+
+1. Enter a license plate (e.g. `ABC123`) — invalid formats are rejected with a
+   correction hint.
+2. Compare the three commuter lots and their reported availability.
+3. Open a lot, pick an Available spot, and confirm that you are safely parked.
+4. View the reservation confirmation; refresh the page — the reservation
+   persists.
+5. Release the spot from your reservation page; the lot's available count goes
+   back up.
+
+Failure cases worth trying:
+
+- Enter an invalid plate format and watch the validation message.
+- In two browsers, reserve the same spot at the same time — only one succeeds,
+  and the count drops by exactly one.
+- From the second browser, call the release endpoint for the first session's
+  reservation — it is rejected and nothing changes.
+
 ## Tests
 
 ```bash
@@ -57,7 +113,7 @@ spot has exactly one Active reservation), and the NFR-01 timing check.
 
 ## Seed data (demo only — not real Parking Services records)
 
-Three lots with 20 spots each, matching the Milestone 3 demo state:
+Three lots with 20 spots each, matching the course demo state:
 
 | Lot           | Available | Status label |
 | ------------- | --------- | ------------ |
