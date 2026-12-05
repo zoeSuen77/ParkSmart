@@ -36,11 +36,23 @@ export default function ReleaseConfirmPage() {
 
   if (reservation === undefined && !error) return <p className="loading">Loading…</p>;
 
+  // A stale page (e.g. a reopened tab for an already-released reservation)
+  // must never show the current reservation's spot next to a button that
+  // submits the old reservation id.
+  const stale = reservation !== null && reservation.id !== id;
+
   return (
     <section>
       <h1>Release Spot</h1>
       <div className="card">
-        {reservation ? (
+        {stale ? (
+          <p>
+            This release confirmation belongs to a reservation that has already ended. Your current
+            reservation is spot <strong>{reservation.spot?.label}</strong> at{' '}
+            <strong>{reservation.lot?.name}</strong> — you can release it from your reservation
+            page.
+          </p>
+        ) : reservation ? (
           <p>
             You are about to release spot <strong>{reservation.spot?.label}</strong> at{' '}
             <strong>{reservation.lot?.name}</strong>. The spot becomes available to other students
@@ -55,7 +67,7 @@ export default function ReleaseConfirmPage() {
           </div>
         )}
         <div className="btn-row">
-          {reservation && (
+          {reservation && !stale && (
             <button className="btn-danger" onClick={release} disabled={busy}>
               {busy ? 'Releasing…' : 'Yes, release my spot'}
             </button>
