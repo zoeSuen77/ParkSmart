@@ -54,7 +54,9 @@ export default function SpotsPage()
     <section>
       <h1>{lot.name}</h1>
       <p>
-        Available: <strong>{lot.availableCount}</strong> / {lot.capacity} spots
+        Available:{' '}
+        <strong>{lot.availableCount === null ? 'Unknown' : lot.availableCount}</strong>{' '}
+        / {lot.capacity} spots
       </p>
 
       {available.length === 0 ? (
