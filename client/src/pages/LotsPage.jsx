@@ -132,7 +132,9 @@ export default function LotsPage() {
           </div>
           <p className="counts">
             {lot.availableCount === null ? (
-              <>Availability: <strong>Unknown</strong></>
+              <>
+                Available: <strong>Unknown</strong> / {lot.capacity} spots
+              </>
             ) : (
               <>
                 Available: <strong>{lot.availableCount}</strong> / {lot.capacity} spots
